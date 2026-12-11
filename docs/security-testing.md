@@ -29,6 +29,7 @@ on them is misconfigured, not reassuring.
 | 4 | **East-west traffic was allowed everywhere** - any pod could reach Redis and Postgres | **Partly**: Redis and Postgres now accept only the `backend` namespace. Redis still has no password; `inference` (Ollama) is open to any pod |
 | 5 | **No TLS** - logins and API keys crossed the LAN in clear text | **Fixed** for every Ingress ([https.md](https.md)). Still plain: AdGuard's admin on `:3000`, Ollama on the desktop |
 | 6 | **Floating image tags** (`redis:7-alpine`, `pgvector/pgvector:pg17`, the `python:3.12-slim` base) | **Open**. Our own images are pinned to a git SHA, not a digest |
+| 7 | **SSH on the Pi took passwords**, and `joe` has passwordless sudo - a guessed or reused password was root from anywhere on the LAN | **Fixed** 2026-12-10: keys only, no root login (`ansible/roles/common`) |
 
 ## Before you scan
 

@@ -3,3 +3,9 @@
   ansible.builtin.systemd:
     name: avahi-daemon
     state: restarted
+
+# Reload, not restart: open sessions (including the one running this play)
+# stay up. sshd -t first, so a bad config elsewhere fails here, not at boot.
+- name: Reload sshd
+  ansible.builtin.shell: /usr/sbin/sshd -t && systemctl reload ssh
+  changed_when: true
