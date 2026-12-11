@@ -201,3 +201,23 @@
   ansible.builtin.apt:
     name: fonts-noto-color-emoji
     state: present
+
+# SSH by key only, and never as root. Raspberry Pi OS's first-boot setup
+# writes 50-cloud-init.conf with PasswordAuthentication yes; sshd keeps the
+# first value it reads, so this file sorts ahead of it. With joe's
+# passwordless sudo, a guessed password was root on the Pi from anywhere on
+# the LAN. Every login in the 60 days before this change (2026-12-10) used a
+# key: homelab-desktop, ansible-control, the Mac. Running Ansible on the Pi
+# itself uses -c local, not SSH. See docs/security-testing.md.
+- name: SSH by key only, no root login
+  ansible.builtin.copy:
+    dest: /etc/ssh/sshd_config.d/10-keys-only.conf
+    content: |
+      # Managed by Ansible (roles/common). Keys only: every login uses a key.
+      PasswordAuthentication no
+      PermitRootLogin no
+    owner: root
+    group: root
+    mode: "0600"
+    validate: /usr/sbin/sshd -t -f %s
+  notify: Reload sshd
